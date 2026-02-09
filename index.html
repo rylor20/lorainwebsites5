@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lorain's Professional Portfolio</title>
+
+<style>
+/* RESET */
+* { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+
+/* BODY + BACKGROUND */
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(270deg,#ffb6c1,#dda0dd,#ff69b4,#ffc0cb);
+    background-size:800% 800%;
+    animation: gradientBG 20s ease infinite;
+    transition:0.4s;
+    position:relative;
+    overflow-x:hidden;
+    min-height:100vh;
+}
+
+/* FLOATING SHAPES */
+.shape { position:absolute; border-radius:50%; background:rgba(255, 255, 255, 0.15); animation:float 15s linear infinite; z-index:0; }
+@keyframes gradientBG { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+@keyframes float { 0%{transform:translateY(0) translateX(0);} 50%{transform:translateY(-200px) translateX(100px);} 100%{transform:translateY(0) translateX(0);} }
+
+/* DARK MODE */
+body.dark { background:#111; color:#eee; }
+body.dark .container, body.dark .card, body.dark .app-box { background:#222; color:#eee; }
+
+/* LOADER */
+#loader {position:fixed; inset:0; background:#111; color:white; display:flex; justify-content:center; align-items:center; font-size:25px; z-index:999; animation:fadeOut 1s ease forwards; animation-delay:2s;}
+@keyframes fadeOut { to{opacity:0; visibility:hidden;} }
+
+/* NAVBAR */
+.navbar { position: sticky; top:0; z-index:3; background:rgba(34,34,34,0.95); display:flex; justify-content:center; align-items:center; padding:12px 0; }
+.navbar .nav-links { display:flex; justify-content:center; gap:15px; }
+.navbar a { color:white; text-decoration:none; font-weight:bold; padding:8px 14px; border-radius:5px; transition:0.3s; }
+.navbar a:hover, .navbar a.active { background:hotpink; transform:scale(1.05); }
+
+/* HAMBURGER MENU */
+.hamburger { display:none; flex-direction:column; cursor:pointer; gap:4px; margin-right:10px; }
+.hamburger div { width:25px; height:3px; background:white; transition:0.3s; }
+
+/* DARK MODE BUTTON */
+.toggle { position:fixed; right:15px; bottom:15px; background:#222; color:white; border:none; border-radius:50px; padding:10px 15px; cursor:pointer; transition:0.3s; z-index:2; }
+.toggle:hover { background:hotpink; transform:scale(1.1); }
+
+/* SCROLL TO TOP BUTTON */
+#topBtn { position:fixed; bottom:70px; right:20px; display:none; background:hotpink; color:white; border:none; padding:10px 15px; border-radius:50px; cursor:pointer; z-index:2; transition:0.3s; }
+#topBtn:hover { transform:scale(1.1); }
+
+/* CONTAINER */
+.container { background:rgba(255,255,255,0.95); width:95%; max-width:900px; margin:25px auto; padding:25px; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.2); position:relative; z-index:1; }
+
+/* PAGES */
+.page { display:none; opacity:0; transform:translateY(15px); transition:0.4s ease; }
+.page.active { display:block; opacity:1; transform:translateY(0); }
+
+/* PROFILE CARD */
+.card { text-align:center; background:#f9f9f9; padding:20px; border-radius:15px; }
+.card img { width:160px; max-width:80%; border-radius:50%; border:5px solid hotpink; transition:0.4s; }
+.card img:hover { transform:scale(1.05); box-shadow:0 0 15px hotpink; }
+
+/* APP GRID */
+.app-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:12px; margin-top:15px; }
+.app-box { background:#f5f5f5; padding:10px; border-radius:12px; text-align:center; transition:0.3s; position:relative; overflow:hidden; }
+.app-box:hover { transform:translateY(-3px) scale(1.03); box-shadow:0 4px 12px rgba(0,0,0,0.25); }
+.app-box img { width:50px; max-width:80%; transition:0.3s; }
+.app-box img:hover { transform:scale(1.1); }
+.app-box a { display:block; margin-top:6px; text-decoration:none; color:hotpink; font-weight:bold; }
+.app-box .overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); color:white; display:flex; justify-content:center; align-items:center; font-weight:bold; opacity:0; transition:0.3s; }
+.app-box:hover .overlay { opacity:1; }
+
+/* SKILL BARS WITH PERCENTAGES */
+.skill-bar { margin:10px 0; }
+.skill-bar p { margin-bottom:5px; font-weight:bold; }
+.bar { background:#eee; border-radius:25px; overflow:hidden; }
+.fill { background:hotpink; height:20px; width:0%; line-height:20px; color:white; text-align:right; padding-right:5px; border-radius:25px; transition:width 2s; }
+
+/* FOOTER */
+footer { text-align:center; margin:15px; }
+
+/* RESPONSIVE MOBILE */
+@media (max-width:768px){
+    .navbar { justify-content:space-between; padding:10px 20px; }
+    .navbar .nav-links { display:none; flex-direction:column; gap:5px; width:100%; background:rgba(34,34,34,0.95); position:absolute; top:50px; left:0; padding:10px; border-radius:0 0 10px 10px; }
+    .navbar .nav-links.show { display:flex; }
+    .hamburger { display:flex; }
+    .container { padding:15px; }
+    .card img { width:120px; }
+    .app-box img { width:40px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loader">Loading...</div>
+
+<!-- Floating shapes -->
+<div class="shape" style="width:50px;height:50px;top:20%;left:10%;animation-duration:20s;"></div>
+<div class="shape" style="width:80px;height:80px;top:70%;left:30%;animation-duration:25s;"></div>
+<div class="shape" style="width:30px;height:30px;top:50%;left:70%;animation-duration:18s;"></div>
+<div class="shape" style="width:60px;height:60px;top:80%;left:80%;animation-duration:22s;"></div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="hamburger" onclick="toggleMenu()"><div></div><div></div><div></div></div>
+    <div class="nav-links">
+        <a onclick="showPage('home', this)" class="active">Home</a>
+        <a onclick="showPage('about', this)">About</a>
+        <a onclick="showPage('projects', this)">Projects</a>
+        <a onclick="showPage('contact', this)">Contact</a>
+    </div>
+</div>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="page active">
+    <div class="card">
+        <img src="https://i.postimg.cc/t43dTHMB/KAPI-SF2602011315117237626.jpg">
+        <h1>Lorain</h1>
+        <p>Grade 11 ICT Student</p>
+        <p>Learning HTML & Web Design</p>
+    </div>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="page">
+    <h2>About Me</h2>
+    <p>I am Lorain, a Grade 11 ICT student who enjoys coding and designing websites.</p>
+    
+    <h3>Education</h3>
+    <ul>
+        <li>Grade 11</li>
+        <li>Cieverose Academy</li>
+        <li>ICT Strand</li>
+    </ul>
+    
+    <h3>Skills</h3>
+    <div class="skill-bar"><p>TeamWork</p><div class="bar"><div class="fill">99%</div></div></div>
+    <div class="skill-bar"><p>Basic Programming</p><div class="bar"><div class="fill">80%</div></div></div>
+    <div class="skill-bar"><p>Problem Solving</p><div class="bar"><div class="fill">60%</div></div></div>
+    <div class="skill-bar"><p>HTML</p><div class="bar"><div class="fill">50%</div></div></div>
+</div>
+
+<!-- PROJECTS -->
+<div id="projects" class="page">
+    <h2>Favorite Websites</h2>
+    <div class="app-grid">
+        <div class="app-box"><a href="https://open.spotify.com" target="_blank"><div class="overlay">Visit Spotify</div><img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg"></a><a href="https://open.spotify.com" target="_blank">Spotify</a></div>
+        <div class="app-box"><a href="https://facebook.com" target="_blank"><div class="overlay">Visit Facebook</div><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg"></a><a href="https://facebook.com" target="_blank">Facebook</a></div>
+        <div class="app-box"><a href="https://messenger.com" target="_blank"><div class="overlay">Visit Messenger</div><img src="https://upload.wikimedia.org/wikipedia/commons/b/be/Facebook_Messenger_logo_2020.svg"></a><a href="https://messenger.com" target="_blank">Messenger</a></div>
+        <div class="app-box"><a href="https://tiktok.com" target="_blank"><div class="overlay">Visit TikTok</div><img src="https://upload.wikimedia.org/wikipedia/commons/a/a6/Tiktok_icon.svg"></a><a href="https://tiktok.com" target="_blank">TikTok</a></div>
+    </div>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="page">
+    <h2>Contact Me</h2>
+    <p>Email: <a href="mailto:lorainavellanosa0@gmail.com">lorainavellanosa0@gmail.com</a></p>
+</div>
+
+</div>
+
+<footer>&copy; 2026 Lorain. All Rights Reserved.</footer>
+
+<!-- Dark Mode + Scroll Top -->
+<button class="toggle" onclick="toggleDark()">🌙 Dark Mode</button>
+<button id="topBtn" onclick="scrollTop()">↑ Top</button>
+
+<script>
+// Auto Dark Mode based on system
+if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+    document.body.classList.add('dark');
+}
+
+// Animate skill bars
+function animateSkills(){
+    if(document.getElementById('about').classList.contains('active')){
+        document.querySelectorAll('.fill').forEach(el=>{
+            el.style.width = el.textContent;
+        });
+    }
+}
+
+// Page transitions
+function showPage(id, el){
+    let pages=document.querySelectorAll('.page');
+    let links=document.querySelectorAll('.nav-links a');
+    pages.forEach(p=>p.classList.remove('active'));
+    links.forEach(l=>l.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+    document.querySelector('.nav-links').classList.remove('show');
+    animateSkills();
+}
+
+// Dark mode toggle
+function toggleDark(){ document.body.classList.toggle('dark'); }
+
+// Hamburger menu toggle
+function toggleMenu(){ document.querySelector('.nav-links').classList.toggle('show'); }
+
+// Scroll to top button
+let topBtn=document.getElementById("topBtn");
+window.onscroll=function(){
+    if(document.body.scrollTop>200 || document.documentElement.scrollTop>200){
+        topBtn.style.display="block";
+    } else { topBtn.style.display="none"; }
+};
+function scrollTop(){ window.scrollTo({top:0, behavior:"smooth"}); }
+</script>
+
+</body>
+</html>
